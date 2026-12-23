@@ -26,8 +26,8 @@ export function readDemos(readme) {
  */
 export function readCards(gallery) {
   const list = gallery.split('const labs=[')[1]?.split('\n];')[0] ?? '';
-  const cards = [...list.matchAll(/^ {2}\['(\d+(?:\.\d+)?)','[^']*','([^']+)',.*\n\s*\['([^']+)'/gm)]
-    .map(([, id, path, title]) => ({ id, path, title }));
+  const cards = [...list.matchAll(/^ {2}\['(\d+(?:\.\d+)?)','[^']*','([^']+)','[^']*','([^']+)',.*\n\s*\['([^'\\]+)'/gm)]
+    .map(([, id, path, langs, title]) => ({ id, path, title, english: langs.split(' · ').includes('EN') }));
   const expected = list.match(/^ {2}\[/gm)?.length ?? 0;
   if (!expected || cards.length !== expected)
     throw Error(`Read ${cards.length} of ${expected} gallery cards: has the format of site/gallery.js changed?`);
@@ -50,7 +50,7 @@ export function table(readme, gallery, folders) {
   if (orphans.length) throw Error(`Gallery cards without a demo: ${orphans.map(card => card.id).join(', ')}`);
   const rows = demos.map(({ id, title, folder, claim, runsOn }) => {
     const open = cards.filter(card => card.id.split('.')[0] === id)
-      .map(card => `[${card.title}](${SITE}${card.path})`).join(' · ') || '–';
+      .map(card => `[${card.title}](${SITE}${card.path})${card.english ? '' : ' (not in English yet)'}`).join(' · ') || '–';
     return `| ${id} | [${title}](${REPO}/tree/main/demos/${folder}) | ${claim} | ${open} | ${runsOn} | [Prompt](${REPO}/blob/main/demos/${folder}/AGENT-PROMPT.md) |`;
   });
   return ['| # | Demo | What it shows | Open in the browser | Runs on | Agent prompt |', '|---|---|---|---|---|---|', ...rows].join('\n');
